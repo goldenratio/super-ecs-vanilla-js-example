@@ -1,5 +1,3 @@
-import { Subject, takeUntil } from 'rxjs';
-
 /**
  * Interface representing a disposable resource.
  * @typedef {Object} Disposable
@@ -12,18 +10,7 @@ import { Subject, takeUntil } from 'rxjs';
  * @returns {void}
  */
 
-/**
- * @template T
- * @typedef {import('rxjs').Observable<T>} Observable
- */
-
 export class DisposeBag {
-  /**
-   * @type {Subject<void>}
-   * @private
-   */
-  _dispose$ = new Subject();
-
   /**
    * @type {Set<Disposable | DisposeCallback>}
    * @private
@@ -53,24 +40,8 @@ export class DisposeBag {
     });
   }
 
-  /**
-   * @template T
-   * @param {Observable<T>} item$
-   * @returns {Observable<T>}
-   * @throws Will throw an error if the DisposeBag is already disposed.
-   */
-  completable$(item$) {
-    if (this._isDisposed) {
-      throw new Error('disposeBag already disposed, create a new disposeBag');
-    }
-    return item$.pipe(takeUntil(this._dispose$));
-  }
-
   dispose() {
     this._isDisposed = true;
-    this._dispose$.next();
-    this._dispose$.complete();
-
     this._list.forEach(cb => cb());
     this._list.clear();
   }
