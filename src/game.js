@@ -8,7 +8,8 @@ import { PositionSystem } from './systems/position-system.js';
 import { SpriteSystem } from './systems/sprite-system.js';
 import { RandomMovementSystem } from './systems/random-movement-system.js';
 
-const app = new Application({
+const app = new Application();
+await app.init({
   width: 600,
   height: 400,
   backgroundColor: 0x1099bb,
@@ -17,7 +18,7 @@ const app = new Application({
   hello: true
 });
 
-document.body.appendChild(app.view);
+document.body.appendChild(app.canvas);
 const container = new Container();
 app.stage.addChild(container);
 
@@ -26,8 +27,8 @@ Assets.addBundle('assets', {
   'p2': './assets/p2_front.png'
 });
 
-Assets.loadBundle('assets')
-  .then(() => init());
+await Assets.loadBundle('assets');
+init();
 
 function init() {
   const world = new World();
@@ -45,11 +46,10 @@ function init() {
   });
 
   // game loop
-  app.ticker.add(deltaTime => world.update({
-    deltaTime,
-    // todo: find out below values
-    elapsedMS: 0,
-    lastTime: 0,
+  app.ticker.add(ticker => world.update({
+    deltaTime: ticker.deltaTime,
+    elapsedMS: ticker.elapsedMS,
+    lastTime: ticker.lastTime,
   }));
 }
 
